@@ -1,11 +1,13 @@
 package bg.hotel.hotelmanagementsystem;
 
 import bg.hotel.hotelmanagementsystem.db.DatabaseInit;
+import bg.hotel.hotelmanagementsystem.ui.MainFrame;
+import javax.swing.SwingUtilities;
 
 public class HotelManagementSystem {
 
     public static void main(String[] args) {
         DatabaseInit.init();
-        System.out.println("Базата е готова!");
+        SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));
     }
 }
