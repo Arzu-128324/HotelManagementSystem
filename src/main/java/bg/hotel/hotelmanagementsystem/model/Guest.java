@@ -59,4 +59,10 @@ public class Guest {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    @Override
+    public String toString() {
+        return "Guest{" + "firstName=" + firstName + ", lastName=" + lastName + '}';
+    }
+    
 }
