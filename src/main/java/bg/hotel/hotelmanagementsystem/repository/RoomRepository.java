@@ -38,7 +38,39 @@ public class RoomRepository {
         }
         return rooms;
     }
+    public void insert(Room room) throws SQLException {
+        String sql = "INSERT INTO rooms (number, type, price, capacity) VALUES (?, ?, ?, ?)";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, room.getNumber());
+            ps.setString(2, room.getType());
+            ps.setDouble(3, room.getPrice());
+            ps.setInt(4, room.getCapacity());
+            ps.executeUpdate();
+        }
+    }
 
+    public void update(Room room) throws SQLException {
+        String sql = "UPDATE rooms SET number = ?, type = ?, price = ?, capacity = ? WHERE id = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, room.getNumber());
+            ps.setString(2, room.getType());
+            ps.setDouble(3, room.getPrice());
+            ps.setInt(4, room.getCapacity());
+            ps.setInt(5, room.getId());
+            ps.executeUpdate();
+        }
+    }
+
+    public void delete(int id) throws SQLException {
+        String sql = "DELETE FROM rooms WHERE id = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
     private Room map(ResultSet rs) throws SQLException {
         return new Room(
                 rs.getInt("id"),
