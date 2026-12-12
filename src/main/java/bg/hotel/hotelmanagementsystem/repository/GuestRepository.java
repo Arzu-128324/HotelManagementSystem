@@ -32,4 +32,22 @@ public class GuestRepository {
         }
         return guests;
     }
+        public boolean insert(Guest guest) {
+        String sql = "INSERT INTO guests (first_name, last_name, phone, email) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, guest.getFirstName());
+            ps.setString(2, guest.getLastName());
+            ps.setString(3, guest.getPhone());
+            ps.setString(4, guest.getEmail());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }
