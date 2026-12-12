@@ -55,5 +55,4 @@ private String receiptNumber;
         this.receiptNumber = receiptNumber;
     }
 
-
 }
