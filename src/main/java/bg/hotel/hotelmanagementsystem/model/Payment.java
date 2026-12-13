@@ -4,10 +4,7 @@
  */
 package bg.hotel.hotelmanagementsystem.model;
 
-/**
- *
- * @author PC Clinic
- */
+
 public class Payment {
     private String transactionId;   
 private String cardNumber;      
