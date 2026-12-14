@@ -19,6 +19,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
+import java.awt.GridLayout;
 
 public class RoomsFrame extends JFrame {
 
@@ -47,6 +48,8 @@ public class RoomsFrame extends JFrame {
         top.add(searchField);
         top.add(searchButton);
         top.add(showAllButton);
+        JButton addButton = new JButton("Добави");
+        top.add(addButton);
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -65,7 +68,12 @@ public class RoomsFrame extends JFrame {
                 loadAll();
             }
         });
-
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                addRoom();
+            }
+        });
         loadAll();
     }
 
@@ -85,6 +93,51 @@ public class RoomsFrame extends JFrame {
         }
         try {
             fillTable(repository.findByType(type));
+        } catch (SQLException ex) {
+            showError(ex);
+        }
+    }
+
+    private void addRoom() {
+        JTextField numberField = new JTextField();
+        JTextField typeField = new JTextField();
+        JTextField priceField = new JTextField();
+        JTextField capacityField = new JTextField();
+
+        JPanel form = new JPanel(new GridLayout(4, 2, 5, 5));
+        form.add(new JLabel("Номер:"));
+        form.add(numberField);
+        form.add(new JLabel("Тип:"));
+        form.add(typeField);
+        form.add(new JLabel("Цена:"));
+        form.add(priceField);
+        form.add(new JLabel("Капацитет:"));
+        form.add(capacityField);
+
+        int choice = JOptionPane.showConfirmDialog(this, form, "Нова стая",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        String number = numberField.getText().trim();
+        String type = typeField.getText().trim();
+        if (number.isEmpty() || type.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Попълнете номер и тип.");
+            return;
+        }
+
+        try {
+            double price = Double.parseDouble(priceField.getText().trim());
+            int capacity = Integer.parseInt(capacityField.getText().trim());
+            if (price <= 0 || capacity <= 0) {
+            JOptionPane.showMessageDialog(this, "Цената и капацитетът трябва да са положителни.");
+            return;
+}
+            repository.insert(new Room(0, number, type, price, capacity));
+            loadAll();
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Цената и капацитетът трябва да са числа.");
         } catch (SQLException ex) {
             showError(ex);
         }
