@@ -97,7 +97,20 @@ public class GuestRepository {
         }
     }
         
-        
+         public boolean delete(int id) {
+        String sql = "DELETE FROM guests WHERE id = ?";
+
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }   
         
         
 }
