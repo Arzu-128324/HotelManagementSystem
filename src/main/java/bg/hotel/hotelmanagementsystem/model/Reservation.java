@@ -1,69 +1,62 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package bg.hotel.hotelmanagementsystem.model;
 
-/**
- *
- * @author venci
- */
 public class Reservation {
-    private String reservationId;
-    private String guestName;
-    private String roomNumber;
+
+    private int id;
+    private int roomId;
+    private int guestId;
     private String checkIn;
     private String checkOut;
-    private String status;
 
-    public String getReservationId() {
-        return reservationId;
+    public Reservation() {
     }
 
-    public String getGuestName() {
-        return guestName;
+    public Reservation(int roomId, int guestId,
+                       String checkIn, String checkOut) {
+        this.roomId = roomId;
+        this.guestId = guestId;
+        this.checkIn = checkIn;
+        this.checkOut = checkOut;
     }
 
-    public String getRoomNumber() {
-        return roomNumber;
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getRoomId() {
+        return roomId;
+    }
+
+    public void setRoomId(int roomId) {
+        this.roomId = roomId;
+    }
+
+    public int getGuestId() {
+        return guestId;
+    }
+
+    public void setGuestId(int guestId) {
+        this.guestId = guestId;
     }
 
     public String getCheckIn() {
         return checkIn;
     }
 
-    public String getCheckOut() {
-        return checkOut;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setReservationId(String reservationId) {
-        this.reservationId = reservationId;
-    }
-
-    public void setGuestName(String guestName) {
-        this.guestName = guestName;
-    }
-
-    public void setRoomNumber(String roomNumber) {
-        this.roomNumber = roomNumber;
-    }
-
     public void setCheckIn(String checkIn) {
         this.checkIn = checkIn;
+    }
+
+    public String getCheckOut() {
+        return checkOut;
     }
 
     public void setCheckOut(String checkOut) {
         this.checkOut = checkOut;
     }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-    
-    
 }
-

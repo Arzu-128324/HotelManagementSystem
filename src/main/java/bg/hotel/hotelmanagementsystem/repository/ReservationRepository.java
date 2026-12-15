@@ -2,41 +2,46 @@
 package bg.hotel.hotelmanagementsystem.repository;
 
 import bg.hotel.hotelmanagementsystem.model.Reservation;
-import java.sql.*;
+import bg.hotel.hotelmanagementsystem.db.Database;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class ReservationRepository {
 
-    private final String URL = "jdbc:sqlite:hotel.db";
-
-    public void addReservation(Reservation reservation) throws SQLException {
+    public void addReservation(Reservation reservation)
+            throws SQLException {
 
         String sql = "INSERT INTO reservations "
-                + "(reservation_id, guest_name, room_number, check_in, check_out, status) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+                + "(room_id, guest_id, check_in, check_out) "
+                + "VALUES (?, ?, ?, ?)";
 
-        try (Connection conn = DriverManager.getConnection(URL);
+        try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, reservation.getReservationId());
-            pstmt.setString(2, reservation.getGuestName());
-            pstmt.setString(3, reservation.getRoomNumber());
-            pstmt.setString(4, reservation.getCheckIn());
-            pstmt.setString(5, reservation.getCheckOut());
-            pstmt.setString(6, reservation.getStatus());
+            pstmt.setInt(1, reservation.getRoomId());
+            pstmt.setInt(2, reservation.getGuestId());
+            pstmt.setString(3, reservation.getCheckIn());
+            pstmt.setString(4, reservation.getCheckOut());
 
             pstmt.executeUpdate();
         }
     }
 
-    public List<Reservation> getAllReservations() throws SQLException {
+    public List<Reservation> getAllReservations()
+            throws SQLException {
 
         List<Reservation> reservations = new ArrayList<>();
 
-        String sql = "SELECT * FROM reservations";
+        String sql = "SELECT id, room_id, guest_id, check_in, check_out "
+                + "FROM reservations";
 
-        try (Connection conn = DriverManager.getConnection(URL);
+        try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 
@@ -44,12 +49,11 @@ public class ReservationRepository {
 
                 Reservation reservation = new Reservation();
 
-                reservation.setReservationId(rs.getString("reservation_id"));
-                reservation.setGuestName(rs.getString("guest_name"));
-                reservation.setRoomNumber(rs.getString("room_number"));
+                reservation.setId(rs.getInt("id"));
+                reservation.setRoomId(rs.getInt("room_id"));
+                reservation.setGuestId(rs.getInt("guest_id"));
                 reservation.setCheckIn(rs.getString("check_in"));
                 reservation.setCheckOut(rs.getString("check_out"));
-                reservation.setStatus(rs.getString("status"));
 
                 reservations.add(reservation);
             }
@@ -58,35 +62,37 @@ public class ReservationRepository {
         return reservations;
     }
 
-    public void updateReservation(Reservation reservation) throws SQLException {
+    public void updateReservation(Reservation reservation)
+            throws SQLException {
 
         String sql = "UPDATE reservations SET "
-                + "guest_name = ?, room_number = ?, check_in = ?, "
-                + "check_out = ?, status = ? "
-                + "WHERE reservation_id = ?";
+                + "room_id = ?, guest_id = ?, "
+                + "check_in = ?, check_out = ? "
+                + "WHERE id = ?";
 
-        try (Connection conn = DriverManager.getConnection(URL);
+        try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, reservation.getGuestName());
-            pstmt.setString(2, reservation.getRoomNumber());
+            pstmt.setInt(1, reservation.getRoomId());
+            pstmt.setInt(2, reservation.getGuestId());
             pstmt.setString(3, reservation.getCheckIn());
             pstmt.setString(4, reservation.getCheckOut());
-            pstmt.setString(5, reservation.getStatus());
-            pstmt.setString(6, reservation.getReservationId());
+            pstmt.setInt(5, reservation.getId());
 
             pstmt.executeUpdate();
         }
     }
 
-    public void deleteReservation(String reservationId) throws SQLException {
+    public void deleteReservation(int id)
+            throws SQLException {
 
-        String sql = "DELETE FROM reservations WHERE reservation_id = ?";
+        String sql = "DELETE FROM reservations WHERE id = ?";
 
-        try (Connection conn = DriverManager.getConnection(URL);
+        try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, reservationId);
+            pstmt.setInt(1, id);
+
             pstmt.executeUpdate();
         }
     }
@@ -96,12 +102,20 @@ public class ReservationRepository {
 
         List<Reservation> reservations = new ArrayList<>();
 
-        String sql = "SELECT * FROM reservations WHERE guest_name LIKE ?";
+        String sql = "SELECT r.id, r.room_id, r.guest_id, "
+                + "r.check_in, r.check_out "
+                + "FROM reservations r "
+                + "JOIN guests g ON r.guest_id = g.id "
+                + "WHERE g.first_name LIKE ? "
+                + "OR g.last_name LIKE ?";
 
-        try (Connection conn = DriverManager.getConnection(URL);
+        try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, "%" + guestName + "%");
+            String search = "%" + guestName + "%";
+
+            pstmt.setString(1, search);
+            pstmt.setString(2, search);
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
@@ -109,12 +123,11 @@ public class ReservationRepository {
 
                     Reservation reservation = new Reservation();
 
-                    reservation.setReservationId(rs.getString("reservation_id"));
-                    reservation.setGuestName(rs.getString("guest_name"));
-                    reservation.setRoomNumber(rs.getString("room_number"));
+                    reservation.setId(rs.getInt("id"));
+                    reservation.setRoomId(rs.getInt("room_id"));
+                    reservation.setGuestId(rs.getInt("guest_id"));
                     reservation.setCheckIn(rs.getString("check_in"));
                     reservation.setCheckOut(rs.getString("check_out"));
-                    reservation.setStatus(rs.getString("status"));
 
                     reservations.add(reservation);
                 }
