@@ -50,6 +50,8 @@ public class RoomsFrame extends JFrame {
         top.add(showAllButton);
         JButton addButton = new JButton("Добави");
         top.add(addButton);
+        JButton deleteButton = new JButton("Изтрий");
+        top.add(deleteButton);
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -72,6 +74,12 @@ public class RoomsFrame extends JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
                 addRoom();
+            }
+        });
+        deleteButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                deleteRoom();
             }
         });
         loadAll();
@@ -131,13 +139,38 @@ public class RoomsFrame extends JFrame {
             double price = Double.parseDouble(priceField.getText().trim());
             int capacity = Integer.parseInt(capacityField.getText().trim());
             if (price <= 0 || capacity <= 0) {
-            JOptionPane.showMessageDialog(this, "Цената и капацитетът трябва да са положителни.");
-            return;
-}
+                JOptionPane.showMessageDialog(this, "Цената и капацитетът трябва да са положителни.");
+                return;
+            }
             repository.insert(new Room(0, number, type, price, capacity));
             loadAll();
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Цената и капацитетът трябва да са числа.");
+        } catch (SQLException ex) {
+            showError(ex);
+        }
+    }
+
+    private void deleteRoom() {
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Първо изберете стая от таблицата.");
+            return;
+        }
+
+        int id = (Integer) tableModel.getValueAt(row, 0);
+        String number = (String) tableModel.getValueAt(row, 1);
+
+        int choice = JOptionPane.showConfirmDialog(this,
+                "Да изтрия ли стая " + number + "?",
+                "Потвърждение", JOptionPane.YES_NO_OPTION);
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            repository.delete(id);
+            loadAll();
         } catch (SQLException ex) {
             showError(ex);
         }
