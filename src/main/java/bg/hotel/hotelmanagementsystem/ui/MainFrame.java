@@ -2,21 +2,23 @@ package bg.hotel.hotelmanagementsystem.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
-import java.awt.Image;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 public class MainFrame extends JFrame {
 
@@ -26,15 +28,35 @@ public class MainFrame extends JFrame {
 
     public MainFrame() {
         setTitle("Хотелска система");
-        setSize(800, 600);
+        setSize(1200, 600);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setLayout(new BorderLayout());
-        getContentPane().setBackground(BACKGROUND);
+
+        final JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Начало", createHomePanel());
+        tabs.addTab("Гости", new GuestPanel());
+        tabs.addTab("Стаи", new JPanel());
+
+        tabs.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                if (tabs.getSelectedIndex() == 2) {
+                    new RoomsFrame().setVisible(true);
+                    tabs.setSelectedIndex(0);
+                }
+            }
+        });
+
+        add(tabs);
+    }
+
+    private JPanel createHomePanel() {
+        JPanel home = new JPanel(new BorderLayout());
+        home.setBackground(BACKGROUND);
 
         JPanel header = new JPanel(new GridLayout(2, 1));
         header.setBackground(NAVY);
-        header.setBorder(BorderFactory.createEmptyBorder(20, 10, 20, 10));
+        header.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
 
         JLabel title = new JLabel("Добре дошли в хотелската система", SwingConstants.CENTER);
         title.setFont(new Font("Georgia", Font.BOLD, 30));
@@ -47,42 +69,43 @@ public class MainFrame extends JFrame {
         header.add(title);
         header.add(subtitle);
 
-        ImageIcon icon = new ImageIcon(getClass().getResource("/team.jpeg"));
-        Image scaled = icon.getImage().getScaledInstance(400, 300, Image.SCALE_SMOOTH);
-        JLabel photoLabel = new JLabel(new ImageIcon(scaled));
+        JLabel photoLabel = new JLabel(loadImage("/team.jpeg", 400, 300));
         photoLabel.setBorder(BorderFactory.createLineBorder(NAVY, 4));
 
         JPanel photoPanel = new JPanel(new GridBagLayout());
         photoPanel.setBackground(BACKGROUND);
         photoPanel.add(photoLabel);
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 15));
-        buttons.setBackground(BACKGROUND);
-        JButton roomsButton = createButton("Стаи");
-        buttons.add(roomsButton);
+        home.add(header, BorderLayout.NORTH);
+        home.add(photoPanel, BorderLayout.CENTER);
 
-        add(header, BorderLayout.NORTH);
-        add(photoPanel, BorderLayout.CENTER);
-        add(buttons, BorderLayout.SOUTH);
-
-        roomsButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                new RoomsFrame().setVisible(true);
-            }
-        });
+        return home;
     }
 
-    private JButton createButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        button.setBackground(NAVY);
-        button.setForeground(Color.WHITE);
-        button.setOpaque(true);
-        button.setBorderPainted(false);
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(10, 30, 10, 30));
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        return button;
+    private ImageIcon loadImage(String path, int width, int height) {
+        try {
+            java.net.URL imgUrl = getClass().getResource(path);
+            if (imgUrl == null) {
+                return new ImageIcon();
+            }
+            BufferedImage image = ImageIO.read(imgUrl);
+
+            while (image.getWidth() > width * 2) {
+                image = resize(image, image.getWidth() / 2, image.getHeight() / 2);
+            }
+            return new ImageIcon(resize(image, width, height));
+        } catch (IOException ex) {
+            return new ImageIcon();
+        }
+    }
+
+    private BufferedImage resize(BufferedImage source, int width, int height) {
+        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = result.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g.drawImage(source, 0, 0, width, height, null);
+        g.dispose();
+        return result;
     }
 }
