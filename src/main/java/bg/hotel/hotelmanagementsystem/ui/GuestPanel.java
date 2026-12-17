@@ -3,8 +3,12 @@ package bg.hotel.hotelmanagementsystem.ui;
 import bg.hotel.hotelmanagementsystem.model.Guest;
 import bg.hotel.hotelmanagementsystem.repository.GuestRepository;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -12,9 +16,17 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 public class GuestPanel extends JPanel {
+
+    
+    private static final Color NAVY = new Color(0x1F3A5F);
+    private static final Color GOLD = new Color(0xC9A227);
+    private static final Color BEIGE = new Color(0xF5F0E8);
+    private static final Color GRID = new Color(0xE0D8C8);
 
     private final GuestRepository repository = new GuestRepository();
     private final DefaultTableModel tableModel;
@@ -30,8 +42,28 @@ public class GuestPanel extends JPanel {
 
     public GuestPanel() {
         setLayout(new BorderLayout());
+        setBackground(BEIGE);
 
-   
+       
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 14));
+        searchPanel.setBackground(NAVY);
+        searchPanel.add(whiteLabel("Име на гост:"));
+        searchPanel.add(searchField);
+
+        JButton searchButton = goldButton("Търси");
+        searchButton.addActionListener(e ->
+                showGuests(repository.findByName(searchField.getText().trim())));
+        searchPanel.add(searchButton);
+
+        JButton showAllButton = goldButton("Покажи всички");
+        showAllButton.addActionListener(e -> {
+            searchField.setText("");
+            loadGuests();
+        });
+        searchPanel.add(showAllButton);
+        add(searchPanel, BorderLayout.NORTH);
+
+  
         String[] columns = {"ID", "Име", "Фамилия", "Телефон", "Имейл"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
@@ -40,80 +72,123 @@ public class GuestPanel extends JPanel {
             }
         };
         table = new JTable(tableModel);
+        styleTable();
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 fillFormFromSelection();
             }
         });
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.setBackground(BEIGE);
+        add(scroll, BorderLayout.CENTER);
 
+ 
+        JPanel fieldsRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 6));
+        fieldsRow.setBackground(BEIGE);
+        fieldsRow.add(darkLabel("Име:"));
+        fieldsRow.add(firstNameField);
+        fieldsRow.add(darkLabel("Фамилия:"));
+        fieldsRow.add(lastNameField);
+        fieldsRow.add(darkLabel("Телефон:"));
+        fieldsRow.add(phoneField);
+        fieldsRow.add(darkLabel("Имейл:"));
+        fieldsRow.add(emailField);
 
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        form.add(new JLabel("Име:"));
-        form.add(firstNameField);
-        form.add(new JLabel("Фамилия:"));
-        form.add(lastNameField);
-        form.add(new JLabel("Телефон:"));
-        form.add(phoneField);
-        form.add(new JLabel("Имейл:"));
-        form.add(emailField);
+        JPanel buttonsRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 8));
+        buttonsRow.setBackground(BEIGE);
 
-        JButton addButton = new JButton("Добави");
+        JButton addButton = navyButton("Добави");
         addButton.addActionListener(e -> addGuest());
-        form.add(addButton);
+        buttonsRow.add(addButton);
 
-        JButton saveButton = new JButton("Запази промяна");
-        saveButton.addActionListener(e -> updateGuest());
-        form.add(saveButton);
+        JButton editButton = navyButton("Редактирай");
+        editButton.addActionListener(e -> updateGuest());
+        buttonsRow.add(editButton);
 
-        JButton deleteButton = new JButton("Изтрий");
+        JButton deleteButton = navyButton("Изтрий");
         deleteButton.addActionListener(e -> deleteGuest());
-        form.add(deleteButton);
+        buttonsRow.add(deleteButton);
 
-        add(form, BorderLayout.NORTH);
-
-
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchPanel.add(new JLabel("Търсене по име:"));
-        searchPanel.add(searchField);
-
-        JButton searchButton = new JButton("Търси");
-        searchButton.addActionListener(e ->
-                showGuests(repository.findByName(searchField.getText().trim())));
-        searchPanel.add(searchButton);
-
-        JButton showAllButton = new JButton("Покажи всички");
-        showAllButton.addActionListener(e -> {
-            searchField.setText("");
-            loadGuests();
-        });
-        searchPanel.add(showAllButton);
-
-        add(searchPanel, BorderLayout.SOUTH);
+        JPanel bottom = new JPanel(new GridLayout(2, 1));
+        bottom.setBackground(BEIGE);
+        bottom.add(fieldsRow);
+        bottom.add(buttonsRow);
+        add(bottom, BorderLayout.SOUTH);
 
         loadGuests();
     }
 
 
+
+    private void styleTable() {
+        table.setRowHeight(32);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        table.setGridColor(GRID);
+        table.setSelectionBackground(new Color(0xD9E2F0));
+        table.setSelectionForeground(Color.BLACK);
+
+        DefaultTableCellRenderer header = new DefaultTableCellRenderer();
+        header.setBackground(NAVY);
+        header.setForeground(Color.WHITE);
+        header.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        header.setHorizontalAlignment(SwingConstants.CENTER);
+        header.setOpaque(true);
+        header.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Color.WHITE));
+        table.getTableHeader().setDefaultRenderer(header);
+        table.getTableHeader().setPreferredSize(new java.awt.Dimension(0, 36));
+    }
+
+    private JLabel whiteLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setForeground(Color.WHITE);
+        l.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        return l;
+    }
+
+    private JLabel darkLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setForeground(NAVY);
+        l.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        return l;
+    }
+
+    private JButton styledButton(String text, Color bg, Color fg) {
+        JButton b = new JButton(text);
+        b.setBackground(bg);
+        b.setForeground(fg);
+        b.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        b.setFocusPainted(false);
+        b.setBorderPainted(false);
+        b.setOpaque(true);
+        b.setBorder(BorderFactory.createEmptyBorder(12, 28, 12, 28));
+        return b;
+    }
+
+    private JButton goldButton(String text) {
+        return styledButton(text, GOLD, Color.BLACK);
+    }
+
+    private JButton navyButton(String text) {
+        return styledButton(text, NAVY, Color.WHITE);
+    }
+
+    
+
     private void loadGuests() {
         showGuests(repository.getAll());
     }
 
- 
     private void showGuests(List<Guest> guests) {
         tableModel.setRowCount(0);
         for (Guest g : guests) {
             tableModel.addRow(new Object[]{
-                g.getId(),
-                g.getFirstName(),
-                g.getLastName(),
-                g.getPhone(),
-                g.getEmail()
+                g.getId(), g.getFirstName(), g.getLastName(), g.getPhone(), g.getEmail()
             });
         }
         selectedId = -1;
     }
-
 
     private boolean isInputValid() {
         if (firstNameField.getText().trim().isEmpty()
@@ -132,7 +207,6 @@ public class GuestPanel extends JPanel {
         selectedId = -1;
     }
 
-
     private Guest guestFromForm(int id) {
         return new Guest(id,
                 firstNameField.getText().trim(),
@@ -141,12 +215,10 @@ public class GuestPanel extends JPanel {
                 emailField.getText().trim());
     }
 
-
     private String text(int row, int col) {
         Object value = tableModel.getValueAt(row, col);
         return value == null ? "" : value.toString();
     }
-
 
     private void fillFormFromSelection() {
         int row = table.getSelectedRow();
@@ -160,7 +232,6 @@ public class GuestPanel extends JPanel {
         emailField.setText(text(row, 4));
     }
 
-
     private void addGuest() {
         if (!isInputValid()) {
             return;
@@ -172,7 +243,6 @@ public class GuestPanel extends JPanel {
             JOptionPane.showMessageDialog(this, "Грешка при добавяне.");
         }
     }
-
 
     private void updateGuest() {
         if (selectedId < 0) {
@@ -189,7 +259,6 @@ public class GuestPanel extends JPanel {
             JOptionPane.showMessageDialog(this, "Грешка при промяна.");
         }
     }
-
 
     private void deleteGuest() {
         if (selectedId < 0) {
