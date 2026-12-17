@@ -1,4 +1,3 @@
-
 package bg.hotel.hotelmanagementsystem.repository;
 
 import bg.hotel.hotelmanagementsystem.model.Reservation;

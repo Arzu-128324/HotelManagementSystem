@@ -1,4 +1,3 @@
-
 package bg.hotel.hotelmanagementsystem.model;
 
 public class Reservation {

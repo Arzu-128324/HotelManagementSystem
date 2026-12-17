@@ -1,3 +1,4 @@
+
 package bg.hotel.hotelmanagementsystem.ui;
 
 import java.awt.BorderLayout;
@@ -33,9 +34,11 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         final JTabbedPane tabs = new JTabbedPane();
+
         tabs.addTab("Начало", createHomePanel());
         tabs.addTab("Гости", new GuestPanel());
         tabs.addTab("Стаи", new JPanel());
+        tabs.addTab("Резервации", new ReservationPanel());
 
         tabs.addChangeListener(new ChangeListener() {
             @Override
@@ -58,11 +61,17 @@ public class MainFrame extends JFrame {
         header.setBackground(NAVY);
         header.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
 
-        JLabel title = new JLabel("Добре дошли в хотелската система", SwingConstants.CENTER);
+        JLabel title = new JLabel(
+                "Добре дошли в хотелската система",
+                SwingConstants.CENTER
+        );
         title.setFont(new Font("Georgia", Font.BOLD, 30));
         title.setForeground(Color.WHITE);
 
-        JLabel subtitle = new JLabel("Управление на стаи, гости и резервации", SwingConstants.CENTER);
+        JLabel subtitle = new JLabel(
+                "Управление на стаи, гости и резервации",
+                SwingConstants.CENTER
+        );
         subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 16));
         subtitle.setForeground(GOLD);
 
@@ -88,24 +97,50 @@ public class MainFrame extends JFrame {
             if (imgUrl == null) {
                 return new ImageIcon();
             }
+
             BufferedImage image = ImageIO.read(imgUrl);
 
             while (image.getWidth() > width * 2) {
-                image = resize(image, image.getWidth() / 2, image.getHeight() / 2);
+                image = resize(
+                        image,
+                        image.getWidth() / 2,
+                        image.getHeight() / 2
+                );
             }
+
             return new ImageIcon(resize(image, width, height));
+
         } catch (IOException ex) {
             return new ImageIcon();
         }
     }
 
-    private BufferedImage resize(BufferedImage source, int width, int height) {
-        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+    private BufferedImage resize(
+            BufferedImage source,
+            int width,
+            int height) {
+
+        BufferedImage result = new BufferedImage(
+                width,
+                height,
+                BufferedImage.TYPE_INT_RGB
+        );
+
         Graphics2D g = result.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+
+        g.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BICUBIC
+        );
+
+        g.setRenderingHint(
+                RenderingHints.KEY_RENDERING,
+                RenderingHints.VALUE_RENDER_QUALITY
+        );
+
         g.drawImage(source, 0, 0, width, height, null);
         g.dispose();
+
         return result;
     }
 }
