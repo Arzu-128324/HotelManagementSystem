@@ -6,11 +6,24 @@ package bg.hotel.hotelmanagementsystem.model;
 
 
 public class Payment {
-    private String transactionId;   
-private String cardNumber;      
-private String description;     
-private String currency;        
-private String receiptNumber; 
+
+    private String transactionId;
+    private String cardNumber;
+    private String description;
+    private String currency;
+    private String receiptNumber;
+
+    public Payment() {
+    }
+
+    public Payment(String transactionId, String cardNumber, String description,
+            String currency, String receiptNumber) {
+        this.transactionId = transactionId;
+        this.cardNumber = cardNumber;
+        this.description = description;
+        this.currency = currency;
+        this.receiptNumber = receiptNumber;
+    }
 
     public String getTransactionId() {
         return transactionId;
@@ -52,4 +65,14 @@ private String receiptNumber;
         this.receiptNumber = receiptNumber;
     }
 
+    @Override
+    public String toString() {
+        return "Payment{"
+                + "transactionId=" + transactionId
+                + ", cardNumber=" + cardNumber
+                + ", description=" + description
+                + ", currency=" + currency
+                + ", receiptNumber=" + receiptNumber
+                + "}";
+    }
 }
