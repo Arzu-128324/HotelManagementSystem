@@ -33,6 +33,13 @@ public class DatabaseInit {
                     + "FOREIGN KEY (room_id) REFERENCES rooms(id), "
                     + "FOREIGN KEY (guest_id) REFERENCES guests(id))");
 
+            st.execute("CREATE TABLE IF NOT EXISTS payments ("
+                    + "transaction_id TEXT PRIMARY KEY, "
+                    + "card_number TEXT, "
+                    + "description TEXT, "
+                    + "currency TEXT, "
+                    + "receipt_number TEXT)");
+            
             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM rooms");
             boolean empty = rs.getInt(1) == 0;
             rs.close();
