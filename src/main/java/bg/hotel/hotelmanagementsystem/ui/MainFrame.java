@@ -40,6 +40,7 @@ public class MainFrame extends JFrame {
         tabs.addTab("Стаи", new JPanel());
         tabs.addTab("Резервации", new ReservationPanel());
 
+        
         tabs.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
