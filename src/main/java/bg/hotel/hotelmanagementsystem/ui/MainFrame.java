@@ -39,7 +39,7 @@ public class MainFrame extends JFrame {
         tabs.addTab("Гости", new GuestPanel());
         tabs.addTab("Стаи", new JPanel());
         tabs.addTab("Резервации", new ReservationPanel());
-
+        tabs.addTab("Плащания", new PaymentPanel());
         
         tabs.addChangeListener(new ChangeListener() {
             @Override
