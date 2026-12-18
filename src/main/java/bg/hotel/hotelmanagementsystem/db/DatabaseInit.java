@@ -62,6 +62,13 @@ public class DatabaseInit {
                 st.executeUpdate("INSERT INTO reservations (room_id, guest_id, check_in, check_out) VALUES "
                         + "(1, 1, '2026-12-20', '2026-12-23'), "
                         + "(3, 2, '2026-12-22', '2026-12-27')");
+                
+                st.executeUpdate("INSERT OR IGNORE INTO payments "
+                        + "(transaction_id, card_number, description, currency, receipt_number) VALUES "
+                        + "('TX001', '1234', 'Нощувка стая 101', 'EUR', 'R-5001'), "
+                        + "('TX002', '5678', 'Нощувка стая 203', 'BGN', 'R-5002'), "
+                        + "('TX003', '4321', 'Закуска и вечеря', 'EUR', 'R-5003'), "
+                        + "('TX004', '8765', 'Късно напускане', 'BGN', 'R-5004')");
             }
 
             // Стари бази: сменяме имейлите от example.com, за да няма дублиране
