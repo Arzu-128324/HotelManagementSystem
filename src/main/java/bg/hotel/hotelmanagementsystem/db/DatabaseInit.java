@@ -1,7 +1,9 @@
 package bg.hotel.hotelmanagementsystem.db;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DatabaseInit {
@@ -39,7 +41,7 @@ public class DatabaseInit {
                     + "description TEXT, "
                     + "currency TEXT, "
                     + "receipt_number TEXT)");
-            
+
             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM rooms");
             boolean empty = rs.getInt(1) == 0;
             rs.close();
@@ -53,17 +55,63 @@ public class DatabaseInit {
                         + "('301', 'Апартамент', 250.0, 3)");
 
                 st.executeUpdate("INSERT INTO guests (first_name, last_name, phone, email) VALUES "
-                        + "('Иван', 'Петров', '0888111222', 'ivan@example.com'), "
-                        + "('Мария', 'Георгиева', '0899333444', 'maria@example.com'), "
-                        + "('Георги', 'Димитров', '0877555666', 'georgi@example.com')");
+                        + "('Иван', 'Петров', '0888111222', 'ivan@petrov.com'), "
+                        + "('Мария', 'Георгиева', '0899333444', 'maria@georgieva.com'), "
+                        + "('Георги', 'Димитров', '0877555666', 'georgi@dimitrov.com')");
 
                 st.executeUpdate("INSERT INTO reservations (room_id, guest_id, check_in, check_out) VALUES "
                         + "(1, 1, '2026-12-20', '2026-12-23'), "
                         + "(3, 2, '2026-12-22', '2026-12-27')");
             }
 
+            // Стари бази: сменяме имейлите от example.com, за да няма дублиране
+            renameEmail(conn, "ivan@example.com", "ivan@petrov.com");
+            renameEmail(conn, "maria@example.com", "maria@georgieva.com");
+            renameEmail(conn, "georgi@example.com", "georgi@dimitrov.com");
+            renameEmail(conn, "elena@example.com", "elena@stoqnova.com");
+            renameEmail(conn, "nikolay@example.com", "nikolay@ivanov.com");
+            renameEmail(conn, "desi@example.com", "desi@koleva.com");
+
+            // Останалите три гости (добавят се само ако липсват)
+            addGuestIfMissing(conn, "Елена", "Стоянова", "0888777666", "elena@stoqnova.com");
+            addGuestIfMissing(conn, "Николай", "Иванов", "0899123123", "nikolay@ivanov.com");
+            addGuestIfMissing(conn, "Десислава", "Колева", "0877456456", "desi@koleva.com");
+
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    // Сменя имейл на съществуващ гост (ако го има)
+    private static void renameEmail(Connection conn, String oldEmail, String newEmail)
+            throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "UPDATE guests SET email = ? WHERE email = ?")) {
+            ps.setString(1, newEmail);
+            ps.setString(2, oldEmail);
+            ps.executeUpdate();
+        }
+    }
+
+    // Добавя гост само ако няма друг със същия имейл
+    private static void addGuestIfMissing(Connection conn, String firstName,
+            String lastName, String phone, String email) throws SQLException {
+        try (PreparedStatement check = conn.prepareStatement(
+                "SELECT COUNT(*) FROM guests WHERE email = ?")) {
+            check.setString(1, email);
+            try (ResultSet rs = check.executeQuery()) {
+                if (rs.next() && rs.getInt(1) > 0) {
+                    return;
+                }
+            }
+        }
+        try (PreparedStatement ins = conn.prepareStatement(
+                "INSERT INTO guests (first_name, last_name, phone, email) VALUES (?, ?, ?, ?)")) {
+            ins.setString(1, firstName);
+            ins.setString(2, lastName);
+            ins.setString(3, phone);
+            ins.setString(4, email);
+            ins.executeUpdate();
         }
     }
 }
