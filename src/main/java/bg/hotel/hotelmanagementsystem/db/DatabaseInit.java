@@ -1,9 +1,7 @@
 package bg.hotel.hotelmanagementsystem.db;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DatabaseInit {
@@ -50,79 +48,41 @@ public class DatabaseInit {
                 st.executeUpdate("INSERT INTO rooms (number, type, price, capacity) VALUES "
                         + "('101', 'Единична', 80.0, 1), "
                         + "('102', 'Двойна', 120.0, 2), "
-                        + "('201', 'Двойна', 130.0, 2), "
+                        + "('201', 'Тройна', 150.0, 3), "
                         + "('202', 'Семейна', 180.0, 4), "
                         + "('301', 'Апартамент', 250.0, 3)");
 
                 st.executeUpdate("INSERT INTO guests (first_name, last_name, phone, email) VALUES "
                         + "('Иван', 'Петров', '0888111222', 'ivan@petrov.com'), "
                         + "('Мария', 'Георгиева', '0899333444', 'maria@georgieva.com'), "
-                        + "('Георги', 'Димитров', '0877555666', 'georgi@dimitrov.com')");
+                        + "('Георги', 'Димитров', '0877555666', 'georgi@dimitrov.com'), "
+                        + "('Елена', 'Стоянова', '0888777666', 'elena@stoqnova.com'), "
+                        + "('Николай', 'Иванов', '0899123123', 'nikolay@ivanov.com'), "
+                        + "('Десислава', 'Колева', '0877456456', 'desi@koleva.com'), "
+                        + "('Петър', 'Андреев', '0888000111', 'petar@andreev.com'), "
+                        + "('Анна', 'Маринова', '0899000222', 'anna@marinova.com'), "
+                        + "('Стефан', 'Тодоров', '0877000333', 'stefan@todorov.com')");
 
                 st.executeUpdate("INSERT INTO reservations (room_id, guest_id, check_in, check_out) VALUES "
-                        + "(1, 1, '2026-12-20', '2026-12-23'), "
-                        + "(3, 2, '2026-12-22', '2026-12-27')");
+                        + "(1, 1, '2026-12-18', '2027-01-05'), "
+                        + "(2, 2, '2026-12-19', '2027-01-03'), "
+                        + "(2, 3, '2026-12-19', '2027-01-03'), "
+                        + "(3, 4, '2026-12-17', '2027-01-02'), "
+                        + "(3, 5, '2026-12-17', '2027-01-02'), "
+                        + "(3, 6, '2026-12-17', '2027-01-02'), "
+                        + "(4, 7, '2026-12-20', '2027-01-04'), "
+                        + "(4, 8, '2026-12-20', '2027-01-04'), "
+                        + "(5, 9, '2026-12-21', '2027-01-06')");
 
-                st.executeUpdate("INSERT OR IGNORE INTO payments "
-                        + "(transaction_id, card_number, description, currency, receipt_number) VALUES "
-                        + "('TX001', '1234', 'Нощувка стая 101', 'EUR', 'R-5001'), "
-                        + "('TX002', '5678', 'Нощувка стая 203', 'BGN', 'R-5002'), "
-                        + "('TX003', '4321', 'Закуска и вечеря', 'EUR', 'R-5003'), "
-                        + "('TX004', '8765', 'Късно напускане', 'BGN', 'R-5004')");
+                st.executeUpdate("INSERT INTO payments (transaction_id, card_number, description, currency, receipt_number) VALUES "
+                        + "('TX-1001', '**** **** **** 1234', 'Нощувка, стая 101', 'EUR', 'R-0001'), "
+                        + "('TX-1002', '**** **** **** 5678', 'Нощувка, стая 102', 'EUR', 'R-0002'), "
+                        + "('TX-1003', '**** **** **** 9012', 'Нощувка, стая 201', 'EUR', 'R-0003'), "
+                        + "('TX-1004', '**** **** **** 3456', 'Нощувка, стая 202', 'EUR', 'R-0004')");
             }
-
-   
-            renameEmail(conn, "ivan@example.com", "ivan@petrov.com");
-            renameEmail(conn, "maria@example.com", "maria@georgieva.com");
-            renameEmail(conn, "georgi@example.com", "georgi@dimitrov.com");
-            renameEmail(conn, "elena@example.com", "elena@stoqnova.com");
-            renameEmail(conn, "nikolay@example.com", "nikolay@ivanov.com");
-            renameEmail(conn, "desi@example.com", "desi@koleva.com");
-
-
-            addGuestIfMissing(conn, "Елена", "Стоянова", "0888777666", "elena@stoqnova.com");
-            addGuestIfMissing(conn, "Николай", "Иванов", "0899123123", "nikolay@ivanov.com");
-            addGuestIfMissing(conn, "Десислава", "Колева", "0877456456", "desi@koleva.com");
-
-            addGuestIfMissing(conn, "Петър", "Андреев", "0888000111", "petar@andreev.com");
-            addGuestIfMissing(conn, "Анна", "Маринова", "0899000222", "anna@marinova.com");
-            addGuestIfMissing(conn, "Стефан", "Тодоров", "0877000333", "stefan@todorov.com");
 
         } catch (Exception e) {
             e.printStackTrace();
-        }
-    }
-
- 
-    private static void renameEmail(Connection conn, String oldEmail, String newEmail)
-            throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(
-                "UPDATE guests SET email = ? WHERE email = ?")) {
-            ps.setString(1, newEmail);
-            ps.setString(2, oldEmail);
-            ps.executeUpdate();
-        }
-    }
-
-
-    private static void addGuestIfMissing(Connection conn, String firstName,
-            String lastName, String phone, String email) throws SQLException {
-        try (PreparedStatement check = conn.prepareStatement(
-                "SELECT COUNT(*) FROM guests WHERE email = ?")) {
-            check.setString(1, email);
-            try (ResultSet rs = check.executeQuery()) {
-                if (rs.next() && rs.getInt(1) > 0) {
-                    return;
-                }
-            }
-        }
-        try (PreparedStatement ins = conn.prepareStatement(
-                "INSERT INTO guests (first_name, last_name, phone, email) VALUES (?, ?, ?, ?)")) {
-            ins.setString(1, firstName);
-            ins.setString(2, lastName);
-            ins.setString(3, phone);
-            ins.setString(4, email);
-            ins.executeUpdate();
         }
     }
 }

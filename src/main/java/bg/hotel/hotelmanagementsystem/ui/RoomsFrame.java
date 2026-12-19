@@ -6,17 +6,21 @@ import bg.hotel.hotelmanagementsystem.repository.RoomRepository;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -24,6 +28,8 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 public class RoomsFrame extends JFrame {
@@ -42,10 +48,13 @@ public class RoomsFrame extends JFrame {
     };
     private final JTable table = new JTable(tableModel);
     private final JTextField searchField = new JTextField(15);
+    private final DefaultListModel<String> guestsModel = new DefaultListModel<>();
+    private final JList<String> guestsList = new JList<>(guestsModel);
+    private final JLabel guestsLabel = new JLabel();
 
     public RoomsFrame() {
         setTitle("Стаи");
-        setSize(800, 500);
+        setSize(800, 620);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
@@ -83,14 +92,42 @@ public class RoomsFrame extends JFrame {
         table.getTableHeader().setBackground(NAVY);
         table.getTableHeader().setForeground(Color.WHITE);
 
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
-        scrollPane.setBackground(BACKGROUND);
-        scrollPane.getViewport().setBackground(Color.WHITE);
+        JScrollPane tableScroll = new JScrollPane(table);
+        tableScroll.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
+        tableScroll.setBackground(BACKGROUND);
+        tableScroll.getViewport().setBackground(Color.WHITE);
+
+        guestsLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        guestsLabel.setForeground(NAVY);
+        guestsLabel.setText("Изберете стая, за да видите настанените гости");
+        guestsList.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        JScrollPane guestsScroll = new JScrollPane(guestsList);
+        guestsScroll.setBorder(BorderFactory.createLineBorder(new Color(220, 215, 200)));
+
+        JPanel guestsPanel = new JPanel(new BorderLayout(0, 6));
+        guestsPanel.setBackground(BACKGROUND);
+        guestsPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
+        guestsPanel.setPreferredSize(new Dimension(100, 170));
+        guestsPanel.add(guestsLabel, BorderLayout.NORTH);
+        guestsPanel.add(guestsScroll, BorderLayout.CENTER);
+
+        JPanel center = new JPanel(new BorderLayout());
+        center.setBackground(BACKGROUND);
+        center.add(tableScroll, BorderLayout.CENTER);
+        center.add(guestsPanel, BorderLayout.SOUTH);
 
         add(top, BorderLayout.NORTH);
-        add(scrollPane, BorderLayout.CENTER);
+        add(center, BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
+
+        table.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting()) {
+                    showGuests();
+                }
+            }
+        });
 
         searchButton.addActionListener(new ActionListener() {
             @Override
@@ -160,6 +197,29 @@ public class RoomsFrame extends JFrame {
         }
         try {
             fillTable(repository.findByType(type));
+        } catch (SQLException ex) {
+            showError(ex);
+        }
+    }
+
+    private void showGuests() {
+        guestsModel.clear();
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            guestsLabel.setText("Изберете стая, за да видите настанените гости");
+            return;
+        }
+        int id = (Integer) tableModel.getValueAt(row, 0);
+        String number = (String) tableModel.getValueAt(row, 1);
+        int capacity = (Integer) tableModel.getValueAt(row, 4);
+        String today = LocalDate.now().toString();
+        try {
+            for (String guest : repository.findGuestsInRoom(id, today)) {
+                guestsModel.addElement(guest);
+            }
+            int current = repository.countCurrentGuests(id, today);
+            guestsLabel.setText("Стая " + number + ": в момента настанени "
+                    + current + " от " + capacity + " места");
         } catch (SQLException ex) {
             showError(ex);
         }
@@ -272,14 +332,18 @@ public class RoomsFrame extends JFrame {
         int id = (Integer) tableModel.getValueAt(row, 0);
         String number = (String) tableModel.getValueAt(row, 1);
 
-        int choice = JOptionPane.showConfirmDialog(this,
-                "Да изтрия ли стая " + number + "?",
-                "Потвърждение", JOptionPane.YES_NO_OPTION);
-        if (choice != JOptionPane.YES_OPTION) {
-            return;
-        }
-
         try {
+            if (repository.hasReservations(id)) {
+                JOptionPane.showMessageDialog(this,
+                        "Стая " + number + " има резервации и не може да бъде изтрита.");
+                return;
+            }
+            int choice = JOptionPane.showConfirmDialog(this,
+                    "Да изтрия ли стая " + number + "?",
+                    "Потвърждение", JOptionPane.YES_NO_OPTION);
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
             repository.delete(id);
             loadAll();
         } catch (SQLException ex) {

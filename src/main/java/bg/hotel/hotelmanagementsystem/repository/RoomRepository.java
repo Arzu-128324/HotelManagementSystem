@@ -38,6 +38,7 @@ public class RoomRepository {
         }
         return rooms;
     }
+
     public void insert(Room room) throws SQLException {
         String sql = "INSERT INTO rooms (number, type, price, capacity) VALUES (?, ?, ?, ?)";
         try (Connection conn = Database.getConnection();
@@ -71,6 +72,76 @@ public class RoomRepository {
             ps.executeUpdate();
         }
     }
+
+    public boolean hasReservations(int roomId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM reservations WHERE room_id = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, roomId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    public int freePlaces(int roomId, String checkIn, String checkOut) throws SQLException {
+        String sql = "SELECT capacity - (SELECT COUNT(*) FROM reservations "
+                + "WHERE room_id = ? AND check_in < ? AND check_out > ?) "
+                + "FROM rooms WHERE id = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, roomId);
+            ps.setString(2, checkOut);
+            ps.setString(3, checkIn);
+            ps.setInt(4, roomId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    public List<String> findGuestsInRoom(int roomId, String today) throws SQLException {
+        List<String> guests = new ArrayList<>();
+        String sql = "SELECT g.first_name, g.last_name, r.check_in, r.check_out "
+                + "FROM reservations r JOIN guests g ON g.id = r.guest_id "
+                + "WHERE r.room_id = ? ORDER BY r.check_in";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, roomId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String in = rs.getString("check_in");
+                    String out = rs.getString("check_out");
+                    String status;
+                    if (out.compareTo(today) <= 0) {
+                        status = "приключила";
+                    } else if (in.compareTo(today) > 0) {
+                        status = "предстои";
+                    } else {
+                        status = "в момента";
+                    }
+                    guests.add(rs.getString("first_name") + " " + rs.getString("last_name")
+                            + "  (" + in + " до " + out + ") - " + status);
+                }
+            }
+        }
+        return guests;
+    }
+
+    public int countCurrentGuests(int roomId, String today) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM reservations "
+                + "WHERE room_id = ? AND check_in <= ? AND check_out > ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, roomId);
+            ps.setString(2, today);
+            ps.setString(3, today);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
     private Room map(ResultSet rs) throws SQLException {
         return new Room(
                 rs.getInt("id"),
