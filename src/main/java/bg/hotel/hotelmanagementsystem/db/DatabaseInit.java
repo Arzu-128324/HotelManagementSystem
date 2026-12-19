@@ -62,7 +62,7 @@ public class DatabaseInit {
                 st.executeUpdate("INSERT INTO reservations (room_id, guest_id, check_in, check_out) VALUES "
                         + "(1, 1, '2026-12-20', '2026-12-23'), "
                         + "(3, 2, '2026-12-22', '2026-12-27')");
-                
+
                 st.executeUpdate("INSERT OR IGNORE INTO payments "
                         + "(transaction_id, card_number, description, currency, receipt_number) VALUES "
                         + "('TX001', '1234', 'Нощувка стая 101', 'EUR', 'R-5001'), "
@@ -71,7 +71,7 @@ public class DatabaseInit {
                         + "('TX004', '8765', 'Късно напускане', 'BGN', 'R-5004')");
             }
 
-            // Стари бази: сменяме имейлите от example.com, за да няма дублиране
+   
             renameEmail(conn, "ivan@example.com", "ivan@petrov.com");
             renameEmail(conn, "maria@example.com", "maria@georgieva.com");
             renameEmail(conn, "georgi@example.com", "georgi@dimitrov.com");
@@ -79,17 +79,21 @@ public class DatabaseInit {
             renameEmail(conn, "nikolay@example.com", "nikolay@ivanov.com");
             renameEmail(conn, "desi@example.com", "desi@koleva.com");
 
-            // Останалите три гости (добавят се само ако липсват)
+
             addGuestIfMissing(conn, "Елена", "Стоянова", "0888777666", "elena@stoqnova.com");
             addGuestIfMissing(conn, "Николай", "Иванов", "0899123123", "nikolay@ivanov.com");
             addGuestIfMissing(conn, "Десислава", "Колева", "0877456456", "desi@koleva.com");
+
+            addGuestIfMissing(conn, "Петър", "Андреев", "0888000111", "petar@andreev.com");
+            addGuestIfMissing(conn, "Анна", "Маринова", "0899000222", "anna@marinova.com");
+            addGuestIfMissing(conn, "Стефан", "Тодоров", "0877000333", "stefan@todorov.com");
 
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    // Сменя имейл на съществуващ гост (ако го има)
+ 
     private static void renameEmail(Connection conn, String oldEmail, String newEmail)
             throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(
@@ -100,7 +104,7 @@ public class DatabaseInit {
         }
     }
 
-    // Добавя гост само ако няма друг със същия имейл
+
     private static void addGuestIfMissing(Connection conn, String firstName,
             String lastName, String phone, String email) throws SQLException {
         try (PreparedStatement check = conn.prepareStatement(
