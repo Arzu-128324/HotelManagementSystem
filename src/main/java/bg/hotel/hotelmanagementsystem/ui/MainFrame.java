@@ -1,4 +1,3 @@
-
 package bg.hotel.hotelmanagementsystem.ui;
 
 import java.awt.BorderLayout;
@@ -18,8 +17,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 public class MainFrame extends JFrame {
 
@@ -33,23 +30,13 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        final JTabbedPane tabs = new JTabbedPane();
+        JTabbedPane tabs = new JTabbedPane();
 
         tabs.addTab("Начало", createHomePanel());
         tabs.addTab("Гости", new GuestPanel());
-        tabs.addTab("Стаи", new JPanel());
+        tabs.addTab("Стаи", new RoomPanel());
         tabs.addTab("Резервации", new ReservationPanel());
         tabs.addTab("Плащания", new PaymentPanel());
-        
-        tabs.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                if (tabs.getSelectedIndex() == 2) {
-                    new RoomsFrame().setVisible(true);
-                    tabs.setSelectedIndex(0);
-                }
-            }
-        });
 
         add(tabs);
     }

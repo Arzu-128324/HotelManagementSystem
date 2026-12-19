@@ -1,6 +1,5 @@
 package bg.hotel.hotelmanagementsystem.ui;
 
-import bg.hotel.hotelmanagementsystem.db.DatabaseInit;
 import bg.hotel.hotelmanagementsystem.model.Room;
 import bg.hotel.hotelmanagementsystem.repository.RoomRepository;
 import java.awt.BorderLayout;
@@ -18,7 +17,6 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
@@ -27,12 +25,11 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingUtilities;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
-public class RoomsFrame extends JFrame {
+public class RoomPanel extends JPanel {
 
     private static final Color NAVY = new Color(31, 58, 95);
     private static final Color GOLD = new Color(201, 162, 39);
@@ -52,13 +49,9 @@ public class RoomsFrame extends JFrame {
     private final JList<String> guestsList = new JList<>(guestsModel);
     private final JLabel guestsLabel = new JLabel();
 
-    public RoomsFrame() {
-        setTitle("Стаи");
-        setSize(800, 620);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+    public RoomPanel() {
         setLayout(new BorderLayout());
-        getContentPane().setBackground(BACKGROUND);
+        setBackground(BACKGROUND);
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 12));
         top.setBackground(NAVY);
@@ -107,7 +100,7 @@ public class RoomsFrame extends JFrame {
         JPanel guestsPanel = new JPanel(new BorderLayout(0, 6));
         guestsPanel.setBackground(BACKGROUND);
         guestsPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
-        guestsPanel.setPreferredSize(new Dimension(100, 170));
+        guestsPanel.setPreferredSize(new Dimension(100, 150));
         guestsPanel.add(guestsLabel, BorderLayout.NORTH);
         guestsPanel.add(guestsScroll, BorderLayout.CENTER);
 
@@ -367,15 +360,5 @@ public class RoomsFrame extends JFrame {
     private void showError(SQLException ex) {
         JOptionPane.showMessageDialog(this, "Грешка с базата: " + ex.getMessage(),
                 "Грешка", JOptionPane.ERROR_MESSAGE);
-    }
-
-    public static void main(String[] args) {
-        DatabaseInit.init();
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                new RoomsFrame().setVisible(true);
-            }
-        });
     }
 }
