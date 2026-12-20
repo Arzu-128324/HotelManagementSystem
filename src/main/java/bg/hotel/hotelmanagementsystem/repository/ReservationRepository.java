@@ -1,3 +1,4 @@
+
 package bg.hotel.hotelmanagementsystem.repository;
 
 import bg.hotel.hotelmanagementsystem.model.Reservation;
@@ -8,6 +9,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,6 +18,8 @@ public class ReservationRepository {
 
     public void addReservation(Reservation reservation)
             throws SQLException {
+
+        validateDates(reservation);
 
         String sql = "INSERT INTO reservations "
                 + "(room_id, guest_id, check_in, check_out) "
@@ -64,6 +69,8 @@ public class ReservationRepository {
     public void updateReservation(Reservation reservation)
             throws SQLException {
 
+        validateDates(reservation);
+
         String sql = "UPDATE reservations SET "
                 + "room_id = ?, guest_id = ?, "
                 + "check_in = ?, check_out = ? "
@@ -91,7 +98,6 @@ public class ReservationRepository {
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, id);
-
             pstmt.executeUpdate();
         }
     }
@@ -134,5 +140,30 @@ public class ReservationRepository {
         }
 
         return reservations;
+    }
+
+    private void validateDates(Reservation reservation)
+            throws SQLException {
+
+        try {
+            LocalDate checkIn = LocalDate.parse(
+                    reservation.getCheckIn()
+            );
+
+            LocalDate checkOut = LocalDate.parse(
+                    reservation.getCheckOut()
+            );
+
+            if (!checkOut.isAfter(checkIn)) {
+                throw new SQLException(
+                        "Датата на напускане трябва да е след датата на настаняване."
+                );
+            }
+
+        } catch (DateTimeParseException | NullPointerException e) {
+            throw new SQLException(
+                    "Използвай формат ГГГГ-ММ-ДД, например 2026-12-20."
+            );
+        }
     }
 }
